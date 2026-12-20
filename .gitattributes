@@ -61,3 +61,11 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Third-party front-end assets are vendored, so GitHub reports this repo as C#.
+TestWebProjec3T/wwwroot/lib/**          linguist-vendored
+TestWebProjec3T/wwwroot/libs/**         linguist-vendored
+TestWebProjec3T/wwwroot/css/main.css    linguist-vendored
+TestWebProjec3T/wwwroot/css/styles.css  linguist-vendored
+TestWebProjec3T/wwwroot/js/dashboard.js linguist-vendored
+TestWebProjec3T/wwwroot/js/scripts.js   linguist-vendored
