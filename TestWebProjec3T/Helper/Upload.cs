@@ -1,62 +1,61 @@
-﻿namespace TestWebProjec3T.Helper
+namespace TestWebProjec3T.Helper
 {
     public static class Upload
     {
-        public static string UploadFile(string FolderName, IFormFile File)
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+        private const long MaxFileSizeBytes = 2 * 1024 * 1024;
+
+        public static bool IsAllowed(IFormFile? file, out string error)
         {
-            try
+            error = string.Empty;
+
+            if (file is null || file.Length == 0)
             {
-              
-                string FolderPath = Directory.GetCurrentDirectory() + "/wwwroot/" + FolderName;
-
-    
-                if (!Directory.Exists(FolderPath))
-                {
-                    Directory.CreateDirectory(FolderPath);
-                }
-
-               
-                string FileName = Guid.NewGuid() + Path.GetExtension(File.FileName);
-              
-
-                
-                string FilePath = Path.Combine(FolderPath, FileName);
-
-               
-                using (FileStream Stream = new FileStream(FilePath, FileMode.Create))
-                {
-                    File.CopyTo(Stream);
-                }
-
-                return FileName;
+                error = "Please choose an image.";
+                return false;
             }
-            catch (Exception ex)
+
+            if (file.Length > MaxFileSizeBytes)
             {
-                return ex.Message;
+                error = "The image must be 2 MB or smaller.";
+                return false;
             }
+
+            string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!AllowedExtensions.Contains(extension))
+            {
+                error = "Only .jpg, .jpeg, .png and .webp images are allowed.";
+                return false;
+            }
+
+            return true;
         }
 
-        public static string RemoveFile(string FolderName, string FileName)
+        public static string UploadFile(string folderName, IFormFile file)
         {
-            try
-            {
-                string directory = Path.
-                Combine(Directory.GetCurrentDirectory(), "wwwroot/Files", FolderName, FileName);
+            string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", folderName);
+            Directory.CreateDirectory(folderPath);
 
-                if (File.Exists(directory))
-                {
-                    File.Delete(directory);
-                    return "File Deleted";
-                }
-                return "File Not Deleted";
-            }
-            catch (Exception ex)
-            {
+            string fileName = Guid.NewGuid() + Path.GetExtension(file.FileName).ToLowerInvariant();
+            string filePath = Path.Combine(folderPath, fileName);
 
-                return ex.Message;
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                file.CopyTo(stream);
             }
-            
+
+            return fileName;
         }
 
+        public static string RemoveFile(string folderName, string fileName)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Files", folderName, fileName);
+
+            if (!File.Exists(path))
+                return "File not found";
+
+            File.Delete(path);
+            return "File deleted";
+        }
     }
 }
