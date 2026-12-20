@@ -1,4 +1,4 @@
-﻿@model TestWebProjec3T.DAL.Entites.Employee
+@model TestWebProjec3T.DAL.Entites.Employee
 
 @{
     ViewData["Title"] = "Edit Employee";
@@ -13,7 +13,6 @@
                 </div>
                 <div class="card-body">
                     <form asp-action="SaveEditData" method="post">
-                        <!-- ID خفي لحفظ المعرف واستخدامه في التحديث -->
                         <input type="hidden" asp-for="Id" />
 
                         <div class="mb-3">
@@ -32,6 +31,18 @@
                             <label asp-for="Grade" class="form-label fw-bold">Grade</label>
                             <input asp-for="Grade" type="number" class="form-control" placeholder="Enter grade (0-4)" />
                             <span asp-validation-for="Grade" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">Email</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Enter email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label fw-bold">Address</label>
+                            <input asp-for="Address" class="form-control" placeholder="Enter address" />
+                            <span asp-validation-for="Address" class="text-danger"></span>
                         </div>
 
                         <div class="d-flex justify-content-between mt-4">
