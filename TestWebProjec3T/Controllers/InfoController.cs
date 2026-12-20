@@ -1,4 +1,3 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using TestWebProjec3T.DAL.Context;
 using TestWebProjec3T.DAL.Entites;
@@ -18,9 +17,9 @@ namespace TestWebProjec3T.Controllers
 
         public IActionResult GetAll()
         {
-            List<Employee>? result = _db.employees.ToList(); 
+            List<Employee>? result = _db.employees.ToList();
 
-            //Custem map
+            // Custom mapping from entity to view model.
             List<GetEmployeeVM> list = new List<GetEmployeeVM>();
             foreach (Employee item in result)
             {
@@ -36,7 +35,6 @@ namespace TestWebProjec3T.Controllers
                     Address = item.Address
                 });
             }
-
 
             return View(list);
         }
@@ -60,13 +58,18 @@ namespace TestWebProjec3T.Controllers
                 Age = employee.Age,
                 Grade = employee.Grade,
                 CreatedOn = DateTime.Now,
-                Password = employee.Password,
                 Email = employee.Email,
                 Address = employee.Address
             };
 
             if (employee.Image != null && employee.Image.Length > 0)
             {
+                if (!Upload.IsAllowed(employee.Image, out string uploadError))
+                {
+                    ModelState.AddModelError(nameof(employee.Image), uploadError);
+                    return View("Create", employee);
+                }
+
                 string fileName = Upload.UploadFile("Files", employee.Image);
                 newEmployee.Image = "/Files/" + fileName;
             }
@@ -80,7 +83,7 @@ namespace TestWebProjec3T.Controllers
         public IActionResult Edit(int? id)
         {
             if (id == null)
-                return RedirectToAction("GetAll");   // من الـ Sidebar: يودّيك لقائمة الموظفين تختار منها
+                return RedirectToAction("GetAll");
 
             var result = _db.employees.Find(id);
             if (result == null)
@@ -105,8 +108,8 @@ namespace TestWebProjec3T.Controllers
                 oldEmployee.Age = employee.Age;
                 oldEmployee.Grade = employee.Grade;
                 oldEmployee.Address = employee.Address;
-                oldEmployee.Password = employee.Password;
                 oldEmployee.Email = employee.Email;
+                oldEmployee.UpdatedOn = DateTime.Now;
 
                 _db.SaveChanges();
                 return RedirectToAction("GetAll");
